@@ -7,6 +7,7 @@ using Microsoft.Playwright;
 namespace TestPlaywrightENRSite.MobileTests;
 
 [TestFixture]
+[Category("Mobile")]
 public class MobileNavigationTests : BaseTest
 {
     [Test]

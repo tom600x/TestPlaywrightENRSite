@@ -6,6 +6,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.MobileTests
 {
     [TestFixture]
+    [Category("Mobile")]
     public class MobileViewportTests : BaseTest
     {
         [Test]
@@ -19,12 +20,12 @@ namespace TestPlaywrightENRSite.MobileTests
             // Verify viewport is set correctly
             var viewportSize = Page.ViewportSize;
             
-            Assert.That(viewportSize.Width, Is.EqualTo(viewport.Width), 
+            Assert.That(viewportSize?.Width, Is.EqualTo(viewport.Width), 
                 $"Viewport width should be {viewport.Width} for {viewport.Name}");
-            Assert.That(viewportSize.Height, Is.EqualTo(viewport.Height), 
+            Assert.That(viewportSize?.Height, Is.EqualTo(viewport.Height), 
                 $"Viewport height should be {viewport.Height} for {viewport.Name}");
                 
-            TestContext.WriteLine($"Viewport {viewport.Name}: {viewportSize.Width}x{viewportSize.Height}");
+            TestContext.WriteLine($"Viewport {viewport.Name}: {viewportSize?.Width}x{viewportSize?.Height}");
         }
 
         [Test]

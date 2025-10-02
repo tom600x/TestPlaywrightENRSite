@@ -5,6 +5,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.AccessibilityTests;
 
 [TestFixture]
+[Category("Accessibility")]
 public class KeyboardNavigationTests : BaseTest
 {
     [Test]

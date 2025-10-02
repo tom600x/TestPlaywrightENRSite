@@ -6,6 +6,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.MobileTests
 {
     [TestFixture]
+    [Category("Mobile")]
     public class MobileLayoutTests : BaseTest
     {
         [Test]

@@ -5,6 +5,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.NavigationTests;
 
 [TestFixture]
+[Category("Navigation")]
 public class MainNavigationTests : BaseTest
 {
     [Test]

@@ -6,6 +6,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.NavigationTests
 {
     [TestFixture]
+    [Category("Navigation")]
     public class ElectionDisplayTests : BaseTest
     {
         [Test]

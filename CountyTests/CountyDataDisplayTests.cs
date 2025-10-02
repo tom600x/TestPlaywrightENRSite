@@ -5,6 +5,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.CountyTests;
 
 [TestFixture]
+[Category("County")]
 public class CountyDataDisplayTests : BaseTest
 {
     [Test]

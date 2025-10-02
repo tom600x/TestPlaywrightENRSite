@@ -6,6 +6,7 @@ using TestPlaywrightENRSite.Configuration;
 namespace TestPlaywrightENRSite.AccessibilityTests
 {
     [TestFixture]
+    [Category("Accessibility")]
     public class SemanticHtmlTests : BaseTest
     {
         [Test]

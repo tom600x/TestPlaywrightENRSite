@@ -7,6 +7,7 @@ using Microsoft.Playwright;
 namespace TestPlaywrightENRSite.AccessibilityTests;
 
 [TestFixture]
+[Category("Accessibility")]
 public class ColorContrastTests : BaseTest
 {
     [Test]
