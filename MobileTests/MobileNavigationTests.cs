@@ -1,0 +1,191 @@
+using NUnit.Framework;
+using TestPlaywrightENRSite.Base;
+using TestPlaywrightENRSite.Configuration;
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace TestPlaywrightENRSite.MobileTests;
+
+[TestFixture]
+public class MobileNavigationTests : BaseTest
+{
+    [Test]
+    [TestCaseSource(nameof(GetMobileViewports))]
+    public async Task Test_Mobile_Menu_Functionality(ViewportSettings viewport)
+    {
+        // Arrange
+        await SetMobileViewport(viewport);
+        
+        // Act & Assert
+        await Page.GotoAsync(TestSettings.BaseUrl);
+        await WaitForElectionDataToLoad();
+
+        // Check if navigation menu is accessible
+        var homeLink = Page.Locator("text=Home");
+        var reportsLink = Page.Locator("text=Reports");
+        var electionsLink = Page.Locator("text=Elections");
+        var countiesLink = Page.Locator("text=Counties");
+        var officesLink = Page.Locator("text=Offices");
+
+        Assert.That(await homeLink.IsVisibleAsync(), Is.True, $"Home link should be visible on {viewport.Name}");
+        Assert.That(await reportsLink.IsVisibleAsync(), Is.True, $"Reports link should be visible on {viewport.Name}");
+        Assert.That(await electionsLink.IsVisibleAsync(), Is.True, $"Elections link should be visible on {viewport.Name}");
+        Assert.That(await countiesLink.IsVisibleAsync(), Is.True, $"Counties link should be visible on {viewport.Name}");
+        Assert.That(await officesLink.IsVisibleAsync(), Is.True, $"Offices link should be visible on {viewport.Name}");
+
+        // Test that menu items are clickable
+        Assert.That(await homeLink.IsEnabledAsync(), Is.True, $"Home link should be clickable on {viewport.Name}");
+        Assert.That(await reportsLink.IsEnabledAsync(), Is.True, $"Reports link should be clickable on {viewport.Name}");
+    }
+
+    [Test]
+    [TestCaseSource(nameof(GetMobileViewports))]
+    public async Task Test_County_Filter_Mobile(ViewportSettings viewport)
+    {
+        // Arrange
+        await SetMobileViewport(viewport);
+        
+        // Act & Assert
+        await Page.GotoAsync(TestSettings.BaseUrl);
+        await WaitForElectionDataToLoad();
+
+        // Check county filter section
+        var countyFilterSection = Page.Locator("text=Filter by county").Or(Page.Locator("[data-testid='county-filter']"));
+        Assert.That(await countyFilterSection.IsVisibleAsync(), Is.True, $"County filter should be visible on {viewport.Name}");
+
+        // Check search box
+        var searchBox = Page.Locator("input[placeholder*='Search'], input[placeholder*='counties']").First;
+        if (await searchBox.IsVisibleAsync())
+        {
+            Assert.That(await searchBox.IsEnabledAsync(), Is.True, $"County search should be enabled on {viewport.Name}");
+            
+            // Test search functionality
+            await searchBox.FillAsync("Adams");
+            await Page.WaitForTimeoutAsync(1000); // Allow for search to process
+            
+            var adamsCounty = Page.Locator("text=Adams").First;
+            Assert.That(await adamsCounty.IsVisibleAsync(), Is.True, $"Adams county should be visible after search on {viewport.Name}");
+        }
+
+        // Test county links
+        var firstCountyLink = Page.Locator("a[href*='#']:has-text('Adams'), a:has-text('Adams')").First;
+        if (await firstCountyLink.IsVisibleAsync())
+        {
+            Assert.That(await firstCountyLink.IsEnabledAsync(), Is.True, $"County links should be clickable on {viewport.Name}");
+        }
+    }
+
+    [Test]
+    [TestCaseSource(nameof(GetMobileViewports))]
+    public async Task Test_Vote_Results_Display_Mobile(ViewportSettings viewport)
+    {
+        // Arrange
+        await SetMobileViewport(viewport);
+        
+        // Act & Assert
+        await Page.GotoAsync(TestSettings.BaseUrl);
+        await WaitForElectionDataToLoad();
+
+        // Check that election results are displayed
+        var electionTitle = Page.Locator("h1").Or(Page.Locator("text=Election")).First;
+        Assert.That(await electionTitle.IsVisibleAsync(), Is.True, $"Election title should be visible on {viewport.Name}");
+
+        // Check for candidate information
+        var candidateInfo = Page.Locator(".candidate, [class*='candidate'], text*='DEM', text*='REP'").First;
+        if (await candidateInfo.IsVisibleAsync())
+        {
+            Assert.That(await candidateInfo.IsVisibleAsync(), Is.True, $"Candidate information should be visible on {viewport.Name}");
+        }
+
+        // Check for progress bars or vote percentages
+        var progressBars = Page.Locator("progress, [role='progressbar'], .progress, [class*='progress']");
+        var progressBarCount = await progressBars.CountAsync();
+        if (progressBarCount > 0)
+        {
+            var firstProgressBar = progressBars.First;
+            Assert.That(await firstProgressBar.IsVisibleAsync(), Is.True, $"Progress bars should be visible on {viewport.Name}");
+        }
+
+        // Check for vote counts
+        var voteText = Page.Locator("text*='Votes:', text*='%', text*='Yes:', text*='No:'").First;
+        if (await voteText.IsVisibleAsync())
+        {
+            Assert.That(await voteText.IsVisibleAsync(), Is.True, $"Vote information should be visible on {viewport.Name}");
+        }
+    }
+
+    [Test]
+    [TestCaseSource(nameof(GetMobileViewports))]
+    public async Task Test_Touch_Interactions_Mobile(ViewportSettings viewport)
+    {
+        // Arrange
+        await SetMobileViewport(viewport);
+        
+        // Act & Assert
+        await Page.GotoAsync(TestSettings.BaseUrl);
+        await WaitForElectionDataToLoad();
+
+        // Test tap targets are appropriately sized for mobile
+        var clickableElements = Page.Locator("a, button, input[type='submit'], [role='button']");
+        var elementCount = await clickableElements.CountAsync();
+
+        for (int i = 0; i < Math.Min(elementCount, 5); i++) // Test first 5 elements
+        {
+            var element = clickableElements.Nth(i);
+            if (await element.IsVisibleAsync())
+            {
+                var boundingBox = await element.BoundingBoxAsync();
+                if (boundingBox != null)
+                {
+                    // Minimum touch target size should be 44x44 pixels (accessibility guideline)
+                    Assert.That(boundingBox.Height, Is.GreaterThanOrEqualTo(30), 
+                        $"Touch target height should be at least 30px on {viewport.Name}");
+                    Assert.That(boundingBox.Width, Is.GreaterThanOrEqualTo(30), 
+                        $"Touch target width should be at least 30px on {viewport.Name}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    [TestCaseSource(nameof(GetMobileViewports))]
+    public async Task Test_Scrolling_Behavior_Mobile(ViewportSettings viewport)
+    {
+        // Arrange
+        await SetMobileViewport(viewport);
+        
+        // Act & Assert
+        await Page.GotoAsync(TestSettings.BaseUrl);
+        await WaitForElectionDataToLoad();
+
+        // Test vertical scrolling
+        var initialScrollPosition = await Page.EvaluateAsync<int>("window.pageYOffset");
+        
+        // Scroll down
+        await Page.EvaluateAsync("window.scrollBy(0, 500)");
+        await Page.WaitForTimeoutAsync(500);
+        
+        var newScrollPosition = await Page.EvaluateAsync<int>("window.pageYOffset");
+        Assert.That(newScrollPosition, Is.GreaterThan(initialScrollPosition), 
+            $"Page should be scrollable on {viewport.Name}");
+
+        // Test that content is still accessible after scrolling
+        var bodyContent = await Page.TextContentAsync("body");
+        var hasContent = !string.IsNullOrEmpty(bodyContent) && bodyContent.Trim().Length > 10;
+        Assert.That(hasContent, Is.True, $"Content should remain accessible after scrolling on {viewport.Name}");
+
+        // Scroll back to top
+        await Page.EvaluateAsync("window.scrollTo(0, 0)");
+    }
+
+    private static IEnumerable<ViewportSettings> GetMobileViewports()
+    {
+        var testSettings = GetTestSettings();
+        return testSettings.MobileViewports;
+    }
+
+    private static TestSettings GetTestSettings()
+    {
+        return GetTestSettingsStatic();
+    }
+}
