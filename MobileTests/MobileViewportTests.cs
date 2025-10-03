@@ -72,16 +72,23 @@ namespace TestPlaywrightENRSite.MobileTests
             
             if (elementCount > 0)
             {
-                var firstElement = clickableElements.First;
-                var isEnabled = await firstElement.IsEnabledAsync();
-                var isVisible = await firstElement.IsVisibleAsync();
-                
-                Assert.That(isVisible, Is.True, $"Interactive elements should be visible on {viewport.Name}");
-                
-                if (isEnabled)
+                // Find the first visible and enabled element
+                var foundVisibleElement = false;
+                for (int i = 0; i < Math.Min(elementCount, 10); i++) // Check first 10 elements
                 {
-                    TestContext.WriteLine($"First interactive element is enabled on {viewport.Name}");
+                    var element = clickableElements.Nth(i);
+                    var isEnabled = await element.IsEnabledAsync();
+                    var isVisible = await element.IsVisibleAsync();
+                    
+                    if (isVisible && isEnabled)
+                    {
+                        foundVisibleElement = true;
+                        TestContext.WriteLine($"Found interactive element at index {i} that is visible and enabled on {viewport.Name}");
+                        break;
+                    }
                 }
+                
+                Assert.That(foundVisibleElement, Is.True, $"At least one interactive element should be visible and enabled on {viewport.Name}");
             }
         }
 

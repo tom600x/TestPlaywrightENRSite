@@ -21,7 +21,7 @@ public class CountyDataDisplayTests : BaseTest
         await WaitForElectionDataToLoad();
 
         // Try to navigate to or select the specific county
-        var countyElements = Page.Locator($"text*='{countyName}'");
+        var countyElements = Page.GetByText(countyName);
         var countyElementCount = await countyElements.CountAsync();
 
         if (countyElementCount > 0)
@@ -147,8 +147,8 @@ public class CountyDataDisplayTests : BaseTest
         await WaitForElectionDataToLoad();
 
         // Navigate to specific county
-        var countyLink = Page.Locator($"text*='{countyName}'").First;
-        var countyLinkExists = await Page.Locator($"text*='{countyName}'").CountAsync() > 0;
+        var countyLink = Page.GetByText(countyName).First;
+        var countyLinkExists = await Page.GetByText(countyName).CountAsync() > 0;
 
         if (countyLinkExists)
         {
@@ -156,7 +156,7 @@ public class CountyDataDisplayTests : BaseTest
             await Page.WaitForTimeoutAsync(2000);
 
             // Look for "By County" links or detailed breakdowns
-            var byCountyLinks = Page.Locator("text*='By County', text*='County Results', text*='View by County'");
+            var byCountyLinks = Page.GetByText("By County").Or(Page.GetByText("County Results")).Or(Page.GetByText("View by County"));
             var byCountyLinkCount = await byCountyLinks.CountAsync();
 
             if (byCountyLinkCount > 0)
@@ -227,7 +227,7 @@ public class CountyDataDisplayTests : BaseTest
             }
 
             // Check for percentage displays
-            var percentageElements = Page.Locator("text*='%', .percentage, .vote-percent");
+            var percentageElements = Page.GetByText("%").Or(Page.Locator(".percentage")).Or(Page.Locator(".vote-percent"));
             var percentageCount = await percentageElements.CountAsync();
 
             if (percentageCount > 0)
@@ -370,8 +370,8 @@ public class CountyDataDisplayTests : BaseTest
 
         // Select a county
         var testCounty = "Montgomery";
-        var countyLink = Page.Locator($"text*='{testCounty}'").First;
-        var countyExists = await Page.Locator($"text*='{testCounty}'").CountAsync() > 0;
+        var countyLink = Page.GetByText(testCounty).First;
+        var countyExists = await Page.GetByText(testCounty).CountAsync() > 0;
 
         if (countyExists)
         {
@@ -443,8 +443,8 @@ public class CountyDataDisplayTests : BaseTest
 
         // Select a county with substantial data
         var testCounty = "Philadelphia";
-        var countyLink = Page.Locator($"text*='{testCounty}'").First;
-        var countyExists = await Page.Locator($"text*='{testCounty}'").CountAsync() > 0;
+        var countyLink = Page.GetByText(testCounty).First;
+        var countyExists = await Page.GetByText(testCounty).CountAsync() > 0;
 
         if (countyExists)
         {

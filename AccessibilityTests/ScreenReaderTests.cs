@@ -356,7 +356,7 @@ public class ScreenReaderTests : BaseTest
         }
 
         // Test for status messages (election results status)
-        var statusMessages = Page.Locator("text*='Unofficial', text*='Official', .status, .message");
+        var statusMessages = Page.Locator(".status, .message").Or(Page.GetByText("Unofficial")).Or(Page.GetByText("Official"));
         var statusCount = await statusMessages.CountAsync();
 
         if (statusCount > 0)
@@ -375,7 +375,7 @@ public class ScreenReaderTests : BaseTest
         }
 
         // Test for vote count updates (should be announced when they change)
-        var voteCountElements = Page.Locator("text*='Votes:', text*='%', .vote-count, .percentage");
+        var voteCountElements = Page.Locator(".vote-count, .percentage").Or(Page.GetByText("Votes:")).Or(Page.GetByText("%"));
         var voteCountCount = await voteCountElements.CountAsync();
 
         if (voteCountCount > 0)

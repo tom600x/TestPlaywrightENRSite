@@ -20,7 +20,7 @@ public class ColorContrastTests : BaseTest
         else
             await SetDesktopViewport(viewport);
         
-        // Act & Assert
+        // Act & Assert+
         await Page.GotoAsync(TestSettings.BaseUrl);
         await WaitForElectionDataToLoad();
 
@@ -302,7 +302,7 @@ public class ColorContrastTests : BaseTest
         }
 
         // Test status indicators (Official/Unofficial results)
-        var statusElements = Page.Locator("text*='Official', text*='Unofficial', .status");
+        var statusElements = Page.GetByText("Official").Or(Page.GetByText("Unofficial")).Or(Page.Locator(".status"));
         var statusCount = await statusElements.CountAsync();
 
         if (statusCount > 0)
@@ -411,7 +411,7 @@ public class ColorContrastTests : BaseTest
         }
 
         // Test vote percentage text
-        var percentageElements = Page.Locator("text*='%', .percentage, .vote-percent");
+        var percentageElements = Page.GetByText("%").Or(Page.Locator(".percentage")).Or(Page.Locator(".vote-percent"));
         var percentageCount = await percentageElements.CountAsync();
 
         if (percentageCount > 0)

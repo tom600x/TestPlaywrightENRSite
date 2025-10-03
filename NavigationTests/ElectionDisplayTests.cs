@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Microsoft.Playwright;
 using TestPlaywrightENRSite.Base;
 using TestPlaywrightENRSite.Configuration;
+using System.Text.RegularExpressions;
 
 namespace TestPlaywrightENRSite.NavigationTests
 {
@@ -32,7 +33,7 @@ namespace TestPlaywrightENRSite.NavigationTests
             }
 
             // Test election status display
-            var statusElements = Page.Locator("[class*='status'], [class*='unofficial'], text='Unofficial'");
+            var statusElements = Page.Locator("[class*='status']").Or(Page.Locator("[class*='unofficial']")).Or(Page.GetByText("Unofficial"));
             var statusCount = await statusElements.CountAsync();
             
             TestContext.WriteLine($"Found {statusCount} status indicators on {viewport.Name}");
@@ -61,7 +62,7 @@ namespace TestPlaywrightENRSite.NavigationTests
             TestContext.WriteLine($"Found {partyCount} party elements on {viewport.Name}");
 
             // Test vote count display
-            var voteCounts = Page.Locator("[class*='vote'], [class*='count'], td:has-text(/^[0-9,]+$/)");
+            var voteCounts = Page.Locator("[class*='vote']").Or(Page.Locator("[class*='count']")).Or(Page.Locator("td"));
             var voteCountElements = await voteCounts.CountAsync();
             
             TestContext.WriteLine($"Found {voteCountElements} vote count elements on {viewport.Name}");
@@ -98,7 +99,7 @@ namespace TestPlaywrightENRSite.NavigationTests
             }
 
             // Test percentage displays
-            var percentages = Page.Locator("text=/%/");
+            var percentages = Page.GetByText("%");
             var percentageCount = await percentages.CountAsync();
             
             TestContext.WriteLine($"Found {percentageCount} percentage displays on {viewport.Name}");
@@ -115,7 +116,7 @@ namespace TestPlaywrightENRSite.NavigationTests
             await WaitForElectionDataToLoad();
 
             // Test "Unofficial Results" messaging
-            var unofficialText = Page.Locator("text=/[Uu]nofficial/");
+            var unofficialText = Page.GetByText("Unofficial").Or(Page.GetByText("unofficial"));
             var unofficialCount = await unofficialText.CountAsync();
             
             if (unofficialCount > 0)
@@ -131,7 +132,7 @@ namespace TestPlaywrightENRSite.NavigationTests
             }
 
             // Test election status messaging
-            var statusText = Page.Locator("text=/[Rr]esults/, text=/[Ee]lection/, text=/[Cc]ount/");
+            var statusText = Page.GetByText("Results").Or(Page.GetByText("results")).Or(Page.GetByText("Election")).Or(Page.GetByText("election")).Or(Page.GetByText("Count")).Or(Page.GetByText("count"));
             var statusCount = await statusText.CountAsync();
             
             TestContext.WriteLine($"Found {statusCount} status-related text elements on {viewport.Name}");
